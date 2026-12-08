@@ -6,14 +6,14 @@
 
 ## 下载
 
-**优化版 APK v1.0.2**（本 fork 的[发布页](https://github.com/opanded/JunLuo-Public/releases/tag/v1.0.2)），按 ABI 选择：
+**优化版 APK v1.1.0**（本 fork 的[发布页](https://github.com/opanded/JunLuo-Dev/releases/tag/v1.1.0)），按 ABI 选择：
 
 | 文件 | 适用 |
 | --- | --- |
-| `JunLuo-Dev-1.0.2-arm64-v8a.apk` | 近几年的绝大多数手机（推荐） |
-| `JunLuo-Dev-1.0.2-armeabi-v7a.apk` | 老旧 32 位设备 |
-| `JunLuo-Dev-1.0.2-x86_64.apk` | 64 位模拟器 |
-| `JunLuo-Dev-1.0.2-x86.apk` | 32 位模拟器 |
+| `JunLuo-Dev-1.1.0-arm64-v8a.apk` | 近几年的绝大多数手机（推荐） |
+| `JunLuo-Dev-1.1.0-armeabi-v7a.apk` | 老旧 32 位设备 |
+| `JunLuo-Dev-1.1.0-x86_64.apk` | 64 位模拟器 |
+| `JunLuo-Dev-1.1.0-x86.apk` | 32 位模拟器 |
 
 文件名里的 `Dev` 表示优化版/维护者构建：应用标签「君落」、包名 `com.anonymous.junluo.dev`，复用试用签名，与官方「君落试用」（`com.anonymous.junluo.trial`，标签「君落试用」）**可同机并行安装**，资料各自保存、互不覆盖。
 
@@ -109,7 +109,7 @@ Windows 上原生工具执行在带空格的 JDK 路径／中文临时目录组�
 ## 与上游的关系
 
 - 上游仓库：`mianduolu/JunLuo-Public`（公开试用版）；本 fork 在 `dev` 上维护优化版，稳定发布时更新 `main`。
-- 优化版源码 ZIP：[dev.zip](https://github.com/opanded/JunLuo-Public/archive/refs/heads/dev.zip)；上游 main 在 1.0.2 发布后持续接入连接、聊天、拾荧、日程等模块的修补和优化，接入范围与验证边界见 [UPSTREAM.md](UPSTREAM.md)。
+- 优化版源码 ZIP：[dev.zip](https://github.com/opanded/JunLuo-Dev/archive/refs/heads/dev.zip)；上游 main 在 1.0.2 发布后持续接入连接、聊天、拾荧、日程等模块的修补和优化，接入范围与验证边界见 [UPSTREAM.md](UPSTREAM.md)。
 - 功能更新流程见 `UPDATING.md`。
 
 ## 功能更新
