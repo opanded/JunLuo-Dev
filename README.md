@@ -1,8 +1,8 @@
-# 君落 · 优化版（phase-1）
+# 君落 · 优化版
 
 君落是一个手绘、柔软、治愈系的 Android 陪伴 App，基于 React Native、Expo SDK 54 和 TypeScript。
 
-本仓库是公开树的**优化版**：在上游公开源码之上进行一轮名为 phase-1 的架构改造。目标不是重新设计，而是把一套连贯的视觉与动效语言贯穿全部页面，并把设计规范从「靠人工执行」变成「靠组件与审计执行」。工作分支为 `optimization/phase-1`，构建记录与验收见 `app/src/theme/ARCHITECTURE_PROGRESS.md`。
+本仓库是公开树的**完全优化版**（非试用版）：在上游公开源码之上进行一轮架构改造。目标不是重新设计，而是把一套连贯的视觉与动效语言贯穿全部页面，并把设计规范从「靠人工执行」变成「靠组件与审计执行」。分支模型：`dev` 为日常维护分支，随时更新；`main` 仅在稳定发布时更新。构建记录与验收见 `app/src/theme/ARCHITECTURE_PROGRESS.md`。
 
 ## 下载
 
@@ -19,7 +19,7 @@
 
 安装与首次设置见 [USING_TRIAL.md](USING_TRIAL.md)。想要官方试用版而非优化版时，见上游发布页 `trial-2026-12-05`（`JunLuo-Trial-1.0.2.apk`）。
 
-## phase-1 改了什么
+## 这一轮改了什么
 
 这一轮思路有三层：**统一视觉、让动效可感知、让结构承接债务**。改动全部以真机截图与像素探针验证，过程记录在 `app/src/theme/ARCHITECTURE_PROGRESS.md`。
 
@@ -108,8 +108,8 @@ Windows 上原生工具执行在带空格的 JDK 路径／中文临时目录组�
 
 ## 与上游的关系
 
-- 上游仓库：`mianduolu/JunLuo-Public`（公开试用版）；本 fork 在 `optimization/phase-1` 上维护优化版。
-- 优化版源码 ZIP：[optimization/phase-1.zip](https://github.com/opanded/JunLuo-Public/archive/refs/heads/optimization/phase-1.zip)；上游 main 在 1.0.2 发布后持续接入连接、聊天、拾荧、日程等模块的修补和优化，接入范围与验证边界见 [UPSTREAM.md](UPSTREAM.md)。
+- 上游仓库：`mianduolu/JunLuo-Public`（公开试用版）；本 fork 在 `dev` 上维护优化版，稳定发布时更新 `main`。
+- 优化版源码 ZIP：[dev.zip](https://github.com/opanded/JunLuo-Public/archive/refs/heads/dev.zip)；上游 main 在 1.0.2 发布后持续接入连接、聊天、拾荧、日程等模块的修补和优化，接入范围与验证边界见 [UPSTREAM.md](UPSTREAM.md)。
 - 功能更新流程见 `UPDATING.md`。
 
 ## 功能更新

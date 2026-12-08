@@ -1,7 +1,7 @@
 # 基线 3.0（可读性收口后）
 
 - 构建：君落试用 `com.anonymous.junluo.trial` 1.0.2 / versionCode 3
-- 提交：`fbe814af6b3f23ff39c9ef74085c130fe790a482`（`optimization/phase-1`，P8b）
+- 提交：`fbe814af6b3f23ff39c9ef74085c130fe790a482`（`dev`，P8b）
 - 设备：小米 14（23049RAD8C，Android 16，1080×2400）
 - 截图：37 屏，文件名与 1.0/2.0 相同（`01-home.png` … `37-memory-pending.png`），外加 `_contact_sheet.png`
 - 本地路径：`screenshots/baseline-3.0/`（截图目录被 `.gitignore` 忽略，不进入 Git）

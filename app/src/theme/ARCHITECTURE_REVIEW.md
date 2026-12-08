@@ -1,6 +1,6 @@
 # 架构调查：九个入口的下游、可共用依赖与优化路径
 
-本文件基于对当前仓库（分支 `optimization/phase-1`，HEAD 为矢量化提交之后）的静态统计。
+本文件基于对当前仓库（分支 `dev`，HEAD 为矢量化提交之后）的静态统计。
 统计脚本：`app/tools/nav-graph.cjs`、`app/tools/arch-metrics.cjs`，可重复运行。
 
 ## 一、规模基线
