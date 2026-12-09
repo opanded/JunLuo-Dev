@@ -45,6 +45,7 @@ import {
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { usePanelSpring } from '../components/motion/usePanelSpring';
+import { useNavigationBack } from '../navigation/navigation';
 import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { persistDeliveredLetterContext, persistOpenedFutureLetterContext } from '../letters/letterContext';
 import { deliverDueLetters } from '../letters/letterDelivery';
@@ -178,7 +179,13 @@ export function LetterScreen({ navigate }: Props) {
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<CorrespondenceTab>('posts');
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const letterDrawerSpring = usePanelSpring(drawerVisible);
+  const closeDrawer = () => setDrawerVisible(false);
+  const letterDrawerSpring = usePanelSpring(drawerVisible, { onOpenChange: setDrawerVisible });
+  useNavigationBack(() => {
+    if (!drawerVisible) return false;
+    closeDrawer();
+    return true;
+  }, drawerVisible);
   const {
     chatConnection,
     chatKey,
@@ -608,7 +615,7 @@ export function LetterScreen({ navigate }: Props) {
   };
 
   return (
-    <View style={[styles.page, activeTab === 'gifts' ? { paddingTop: Math.max(insets.top + 18, 42) } : null]}>
+    <View style={[styles.page, activeTab === 'gifts' ? { paddingTop: Math.max(insets.top + 18, 42) } : null]} {...letterDrawerSpring.edgePanHandlers}>
       <SkyScrim />
       {activeTab !== 'posts' && activeTab !== 'gifts' ? <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
@@ -994,10 +1001,12 @@ export function LetterScreen({ navigate }: Props) {
         </Modal>
       ) : null}
       {letterDrawerSpring.mounted && (
-      <Modal animationType="none" transparent visible onRequestClose={() => setDrawerVisible(false)}>
-        <Animated.View style={[styles.drawerOverlay, letterDrawerSpring.scrimStyle]}>
-          <Pressable accessibilityLabel="关闭往来侧边栏" style={StyleSheet.absoluteFillObject} onPress={() => setDrawerVisible(false)} />
-          <Animated.View style={[styles.drawerPanel, letterDrawerSpring.panelStyle, { paddingTop: Math.max(46, insets.top + 12), paddingBottom: insets.bottom + 20 }]}>
+      <Animated.View pointerEvents={drawerVisible ? 'auto' : 'none'} style={[styles.drawerOverlay, letterDrawerSpring.scrimStyle]}>
+        <Pressable accessibilityLabel="关闭往来侧边栏" style={[StyleSheet.absoluteFillObject, styles.drawerScrimBg]} onPress={closeDrawer} />
+        <Animated.View
+          onLayout={letterDrawerSpring.onPanelLayout}
+          {...letterDrawerSpring.panHandlers}
+          style={[styles.drawerPanel, letterDrawerSpring.panelStyle, { paddingTop: Math.max(46, insets.top + 12), paddingBottom: insets.bottom + 20 }]}>
             <Text style={styles.drawerTitle}>功能</Text>
             <View style={styles.drawerQuickNav}>
               <Pressable accessibilityRole="button" onPress={() => { setDrawerVisible(false); navigate('home'); }} style={styles.drawerQuickNavButton}>
@@ -1021,7 +1030,6 @@ export function LetterScreen({ navigate }: Props) {
             ))}
           </Animated.View>
         </Animated.View>
-      </Modal>
       )}
     </View>
   );
@@ -1029,7 +1037,8 @@ export function LetterScreen({ navigate }: Props) {
 
 const styles = StyleSheet.create({
   menuText: { color: colors.ink, fontSize: 25 },
-  drawerOverlay: { backgroundColor: 'rgba(31, 34, 44, 0.22)', flex: 1 },
+  drawerOverlay: { ...StyleSheet.absoluteFillObject, zIndex: 20 },
+  drawerScrimBg: { backgroundColor: 'rgba(31, 34, 44, 0.22)' },
   drawerPanel: { backgroundColor: '#F5F7FF', bottom: 0, elevation: 10, left: 0, maxWidth: 360, paddingHorizontal: 16, position: 'absolute', shadowColor: '#2F3852', shadowOpacity: 0.16, shadowRadius: 18, top: 0, width: '76%' },
   drawerTitle: { color: colors.ink, fontSize: 25, fontWeight: '600', marginBottom: 14 },
   drawerQuickNav: { flexDirection: 'row', gap: 8, marginBottom: 18 },

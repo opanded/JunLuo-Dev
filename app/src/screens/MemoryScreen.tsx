@@ -7,6 +7,7 @@ import Animated, { Easing, FadeIn, LinearTransition, useReducedMotion } from 're
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { usePanelSpring } from '../components/motion/usePanelSpring';
+import { useNavigationBack } from '../navigation/navigation';
 import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import {
@@ -417,7 +418,13 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
     for (const memory of filteredMemories) seenMemoryIds.current.add(memory.id);
   }, [filteredMemories, showsCardList]);
   const [drawerVisible, setDrawerVisible] = useState(false);
-  const memoryDrawerSpring = usePanelSpring(drawerVisible);
+  const closeDrawer = () => setDrawerVisible(false);
+  const memoryDrawerSpring = usePanelSpring(drawerVisible, { onOpenChange: setDrawerVisible });
+  useNavigationBack(() => {
+    if (!drawerVisible) return false;
+    closeDrawer();
+    return true;
+  }, drawerVisible);
   const [abilityMapOpen, setAbilityMapOpen] = useState(false);
   const [maintenanceCenterOpen, setMaintenanceCenterOpen] = useState(false);
   const [maintenanceSnapshot, setMaintenanceSnapshot] = useState<MemoryMaintenanceSnapshot | null>(null);
@@ -957,15 +964,12 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
   };
 
   const memoryDrawer = memoryDrawerSpring.mounted ? (
-    <Modal
-      animationType="none"
-      transparent
-      visible
-      onRequestClose={() => setDrawerVisible(false)}
-    >
-      <Animated.View style={[styles.drawerOverlay, memoryDrawerSpring.scrimStyle]}>
-        <Pressable style={styles.drawerBackdrop} onPress={() => setDrawerVisible(false)} />
-        <Animated.View style={[styles.drawerPanel, memoryDrawerSpring.panelStyle]}>
+    <Animated.View pointerEvents={drawerVisible ? 'auto' : 'none'} style={[styles.drawerOverlay, memoryDrawerSpring.scrimStyle]}>
+      <Pressable style={styles.drawerBackdrop} onPress={closeDrawer} />
+      <Animated.View
+        onLayout={memoryDrawerSpring.onPanelLayout}
+        {...memoryDrawerSpring.panHandlers}
+        style={[styles.drawerPanel, memoryDrawerSpring.panelStyle]}>
           <ScrollView
             contentContainerStyle={styles.drawerContent}
             showsVerticalScrollIndicator={false}
@@ -1145,7 +1149,6 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
           </ScrollView>
         </Animated.View>
       </Animated.View>
-    </Modal>
   ) : null;
 
   const starMapModal = (
@@ -1887,7 +1890,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
 
   if (selected) {
     return (
-      <View style={styles.page}>
+      <View style={styles.page} {...memoryDrawerSpring.edgePanHandlers}>
         <SkyScrim />
         <AppHeader
           title="记忆详情"
@@ -2451,7 +2454,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
   }
 
   return (
-    <View style={styles.page}>
+    <View style={styles.page} {...memoryDrawerSpring.edgePanHandlers}>
       <SkyScrim />
       <View style={{ paddingHorizontal: 18 }}>
         <AppHeader
@@ -3214,8 +3217,8 @@ const styles = StyleSheet.create({
   topicMemoryTitle: { color: colors.ink, fontSize: 13.5, fontWeight: '700' },
   topicMemoryText: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   topicWarningText: { color: readableOn('#FFF0EA'), backgroundColor: '#FFF0EA', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8, fontSize: 12, lineHeight: 18 },
-  drawerOverlay: { flex: 1, backgroundColor: 'rgba(31, 34, 44, 0.22)' },
-  drawerBackdrop: { ...StyleSheet.absoluteFillObject },
+  drawerOverlay: { ...StyleSheet.absoluteFillObject, zIndex: 20 },
+  drawerBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(31, 34, 44, 0.22)' },
   drawerPanel: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '76%', maxWidth: 360, backgroundColor: '#F5F7FF', paddingTop: 46, shadowColor: '#2F3852', shadowOpacity: 0.16, shadowRadius: 18, elevation: 10 },
   drawerScroll: { flex: 1 },
   drawerContent: { gap: 10, paddingHorizontal: 16, paddingBottom: 108 },

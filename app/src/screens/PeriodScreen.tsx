@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Calendar, type DateData } from 'react-native-calendars';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import { useWithYouFeaturePreference, type WithYouFeature } from '../period/with
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
 import { usePanelSpring } from '../components/motion/usePanelSpring';
+import { useNavigationBack } from '../navigation/navigation';
 import { BackgroundSurface } from '../components/BackgroundSurface';
 import { resolveSkyCardSurface } from '../components/sky/skyCardSurface';
 import { RelationshipDatesFeature } from '../letters/RelationshipDatesFeature';
@@ -284,7 +285,13 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
   visitedFeatures.current.add(activeFeature);
   const featureStyle = (feature: WithYouFeature) => ({ flex: 1, display: activeFeature === feature ? 'flex' as const : 'none' as const });
   const [featureDrawerVisible, setFeatureDrawerVisible] = useState(false);
-  const featureDrawerSpring = usePanelSpring(featureDrawerVisible);
+  const closeFeatureDrawer = () => setFeatureDrawerVisible(false);
+  const featureDrawerSpring = usePanelSpring(featureDrawerVisible, { onOpenChange: setFeatureDrawerVisible });
+  useNavigationBack(() => {
+    if (!featureDrawerVisible) return false;
+    closeFeatureDrawer();
+    return true;
+  }, featureDrawerVisible);
   const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
   const [selectedDayLog, setSelectedDayLog] = useState<PeriodDailyLog | null>(null);
   const [calendarLogs, setCalendarLogs] = useState<PeriodDailyLog[]>([]);
@@ -635,6 +642,7 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.root}
+        {...featureDrawerSpring.edgePanHandlers}
       >
         <View style={styles.workbench}>
           <View style={styles.featureContent}>
@@ -1078,15 +1086,12 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
             </View> : null}
           </View>
           {featureDrawerSpring.mounted && (
-          <Modal
-            animationType="none"
-            onRequestClose={() => setFeatureDrawerVisible(false)}
-            transparent
-            visible
-          >
-            <Animated.View style={[styles.featureDrawerOverlay, featureDrawerSpring.scrimStyle]}>
-              <Pressable style={styles.featureDrawerBackdrop} onPress={() => setFeatureDrawerVisible(false)} />
-              <Animated.View style={[styles.featureDrawerPanel, featureDrawerSpring.panelStyle, { paddingTop: Math.max(46, insets.top + 12) }]}>
+          <Animated.View pointerEvents={featureDrawerVisible ? 'auto' : 'none'} style={[styles.featureDrawerOverlay, featureDrawerSpring.scrimStyle]}>
+            <Pressable style={styles.featureDrawerBackdrop} onPress={closeFeatureDrawer} />
+            <Animated.View
+              onLayout={featureDrawerSpring.onPanelLayout}
+              {...featureDrawerSpring.panHandlers}
+              style={[styles.featureDrawerPanel, featureDrawerSpring.panelStyle, { paddingTop: Math.max(46, insets.top + 12) }]}>
                 <ScrollView contentContainerStyle={{ paddingBottom: Math.max(24, insets.bottom + 12) }}>
                 <Text style={styles.featureDrawerTitle}>功能</Text>
                 <View style={styles.featureDrawerQuickNav}>
@@ -1181,7 +1186,6 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                 </ScrollView>
               </Animated.View>
             </Animated.View>
-          </Modal>
           )}
         </View>
       </KeyboardAvoidingView>
@@ -1200,11 +1204,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   featureDrawerOverlay: {
-    backgroundColor: 'rgba(31, 34, 44, 0.22)',
-    flex: 1,
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 20,
   },
   featureDrawerBackdrop: {
     ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(31, 34, 44, 0.22)',
   },
   featureDrawerPanel: {
     backgroundColor: '#F5F7FF',

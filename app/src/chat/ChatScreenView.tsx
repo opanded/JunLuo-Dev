@@ -2,6 +2,7 @@ import {
   useCallback,
   useMemo,
   useRef,
+  useState,
   type ComponentProps,
   type ReactElement,
   type RefObject,
@@ -15,6 +16,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  type GestureResponderHandlers,
   type StyleProp,
   type TextStyle,
   View,
@@ -233,6 +235,14 @@ export function ChatScreenView({
   tools,
   typing,
 }: ChatScreenViewProps) {
+  // Edge-swipe handlers owned by ChatDrawer's spring hook. ChatDrawer hands them
+  // up once; spreading them on the keyboard-avoiding root makes the gesture an
+  // ancestor of every screen node, so a left-edge swipe can claim the touch and
+  // open the drawer with the finger.
+  const [drawerEdgeHandlers, setDrawerEdgeHandlers] = useState<GestureResponderHandlers>({});
+  const handleDrawerEdgeHandlers = useCallback((handlers: GestureResponderHandlers) => {
+    setDrawerEdgeHandlers(handlers);
+  }, []);
   const font = useFontPreferences();
   // 聊天页头自绘（不是 AppHeader）：复用同一份页头柔和底与可读文字色。
   const headerSurface = useSkyHeaderSurface();
@@ -359,6 +369,7 @@ export function ChatScreenView({
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={0}
           style={[styles.page, { paddingTop: Math.max(insets.top, 30) }]}
+          {...drawerEdgeHandlers}
         >
           {messages.presentationMounted ? (
           <>
@@ -692,6 +703,7 @@ export function ChatScreenView({
               insets={drawer.insets}
               navigate={drawer.navigate}
               onSearchHistory={drawer.onSearchHistory}
+              onEdgeHandlersChange={handleDrawerEdgeHandlers}
               ref={drawer.ref}
             />
             <ChatHistorySearchScreen controller={historySearch} />

@@ -1,11 +1,13 @@
 import {
   forwardRef,
   memo,
+  useCallback,
+  useEffect,
   useImperativeHandle,
   useRef,
   useState,
 } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, type GestureResponderHandlers } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { layout } from '../theme/tokens';
 import type { EdgeInsets } from 'react-native-safe-area-context';
@@ -24,6 +26,13 @@ export type ChatDrawerProps = {
   insets: EdgeInsets;
   navigate: Navigate;
   onSearchHistory: () => void;
+  /**
+   * The edge-swipe handlers must live on an ancestor of the screen content
+   * (the keyboard-avoiding root), which is outside this component. The hook
+   * memoizes them, so this fires once after mount and the parent can spread
+   * them onto its root View.
+   */
+  onEdgeHandlersChange?: (handlers: GestureResponderHandlers) => void;
 };
 
 export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(function ChatDrawer(
@@ -31,12 +40,25 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
     insets,
     navigate,
     onSearchHistory,
+    onEdgeHandlersChange,
   },
   ref,
 ) {
   const [open, setOpen] = useState(false);
   const openRef = useRef(false);
-  const drawer = usePanelSpring(open);
+
+  // Gesture commits (flick / drag past midpoint) call this so the prop and the
+  // imperative handle stay in sync with what the finger decided.
+  const handleOpenChange = useCallback((next: boolean) => {
+    openRef.current = next;
+    setOpen(next);
+  }, []);
+
+  const drawer = usePanelSpring(open, { onOpenChange: handleOpenChange });
+
+  useEffect(() => {
+    onEdgeHandlersChange?.(drawer.edgePanHandlers);
+  }, [drawer.edgePanHandlers, onEdgeHandlersChange]);
 
   const closeDrawer = () => {
     openRef.current = false;
@@ -65,6 +87,8 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
     <Animated.View pointerEvents={open ? 'auto' : 'none'} style={[styles.drawerLayer, drawer.scrimStyle]}>
       <Pressable accessibilityLabel="关闭功能栏" onPress={closeDrawer} style={styles.drawerScrim} />
       <Animated.View
+        onLayout={drawer.onPanelLayout}
+        {...drawer.panHandlers}
         style={[
           styles.drawerPanel,
           drawer.panelStyle,
