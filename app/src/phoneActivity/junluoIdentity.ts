@@ -1,21 +1,21 @@
 /**
  * JunLuo's own identity for the phone-usage filters.
  *
- * The trial identity (`com.anonymous.junluo.trial`, 君落试用) stays canonical.
- * The maintainer build (`com.anonymous.junluo.dev`, 君落) coexists with the
- * trial app on the same device (same signature, different applicationId), so
- * every "is this JunLuo itself" check must recognise both packages — otherwise
- * the maintainer app would list its own usage among third-party apps.
+ * The app is installed as `com.anonymous.junluo.dev` (label 「君落」). An older
+ * trial install (`com.anonymous.junluo.trial`, label 「君落试用」) may still be
+ * present on the same device; both packages count as JunLuo itself, otherwise
+ * a coexisting old install would be listed as a third-party app and could be
+ * restricted by the phone-limit rules.
  *
  * Titles cover the launcher labels the native collector reports back; the
  * package list is the authoritative match.
  */
 export const JUNLUO_OWN_PACKAGES = [
-  'com.anonymous.junluo.trial',
   'com.anonymous.junluo.dev',
+  'com.anonymous.junluo.trial',
 ];
 
-export const JUNLUO_OWN_TITLES = ['君落试用', '君落', 'junluo'];
+export const JUNLUO_OWN_TITLES = ['君落', '君落试用', 'junluo'];
 
 export function isJunluoOwnPackage(source?: string | null): boolean {
   const normalized = source?.trim().toLowerCase() ?? '';

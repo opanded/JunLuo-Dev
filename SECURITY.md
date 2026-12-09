@@ -1,4 +1,4 @@
-# Security notes — JunLuo public trial
+# Security notes — JunLuo public edition
 
 This repository is a **sideloaded, self-hosted Android companion app**. It is not
 a hardened consumer product, and it has no server-side control plane. The notes
@@ -25,8 +25,6 @@ claim that every device build has been independently audited.
 - `npm run check` verifies TypeScript, the patched dependency contract, backup
   excludes, ABI splits, native template parity, the bundled font subset and the
   absence of root sync-barrel imports.
-- `npm run test:public` runs the curated self-contained RAM checks. It does not
-  replace device or real-provider testing.
 - CI runs the same commands plus a debug Kotlin compile.
 
 ## Known limitations

@@ -57,7 +57,7 @@ $adb = Join-Path $env:APPDATA 'apkstart\runtime\platform-tools\adb.exe'
 if (-not (Test-Path $adb)) { $adb = 'adb' }
 
 $serial = 'emulator-5554'
-$pkg = 'com.anonymous.junluo.trial'
+$pkg = 'com.anonymous.junluo.dev'
 $activity = 'com.anonymous.junluo.MainActivity'
 $remoteXml = '/sdcard/ratio-matrix.xml'
 $localXml = Join-Path ([System.IO.Path]::GetTempPath()) 'ratio-matrix.xml'

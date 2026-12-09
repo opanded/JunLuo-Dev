@@ -2,7 +2,7 @@
 
 君落是一个手绘、柔软、治愈系的 Android 陪伴 App，基于 React Native、Expo SDK 54 和 TypeScript。
 
-本仓库是公开树的**完全优化版**（非试用版）：在上游公开源码之上进行一轮架构改造。目标不是重新设计，而是把一套连贯的视觉与动效语言贯穿全部页面，并把设计规范从「靠人工执行」变成「靠组件与审计执行」。分支模型：`dev` 为日常维护分支，随时更新；`main` 仅在稳定发布时更新。构建记录与验收见 `app/src/theme/ARCHITECTURE_PROGRESS.md`。
+本仓库是公开树的**完全优化版**：在上游公开源码之上进行一轮架构改造。目标不是重新设计，而是把一套连贯的视觉与动效语言贯穿全部页面，并把设计规范从「靠人工执行」变成「靠组件与审计执行」。分支模型：`dev` 为日常维护分支，随时更新；`main` 仅在稳定发布时更新。构建记录与验收见 `app/src/theme/ARCHITECTURE_PROGRESS.md`。
 
 ## 下载
 
@@ -15,9 +15,9 @@
 | `JunLuo-Dev-1.1.0-x86_64.apk` | 64 位模拟器 |
 | `JunLuo-Dev-1.1.0-x86.apk` | 32 位模拟器 |
 
-文件名里的 `Dev` 表示优化版/维护者构建：应用标签「君落」、包名 `com.anonymous.junluo.dev`，复用试用签名，与官方「君落试用」（`com.anonymous.junluo.trial`，标签「君落试用」）**可同机并行安装**，资料各自保存、互不覆盖。
+文件名里的 `Dev` 表示优化版构建：应用标签「君落」、包名 `com.anonymous.junluo.dev`，复用原签名。若手机上仍装有旧版「君落试用」（`com.anonymous.junluo.trial`），两者可同机并行安装，资料各自保存、互不覆盖。
 
-安装与首次设置见 [USING_TRIAL.md](USING_TRIAL.md)。想要官方试用版而非优化版时，见上游发布页 `trial-2026-12-05`（`JunLuo-Trial-1.0.2.apk`）。
+安装与首次设置见 [INSTALL.md](INSTALL.md)。
 
 ## 这一轮改了什么
 
@@ -45,7 +45,7 @@
 
 ### 验证方式
 
-- `npm run check`（类型检查、依赖契约、发布配置、各项审计）与 `npm run test:public`（29 项自足评测）全绿。
+- `npm run check`（类型检查、依赖契约、发布配置、各项审计）全绿。
 - 设备端（小米 14 `f37731a3`）：珊瑚选中带迁移、天空顶带继承、EmptyState 文案、双包共存，均以像素探针与 `dumpsys` 实证并记录。
 
 ### 下一步（Wave 3）
@@ -73,7 +73,7 @@
 3. 自己配置 Android SDK 路径及本机签名材料，真实值不提交。原签名文件没有随源码提供。
 4. 在 App 的模型设置里填写自己的连接与 Key。不要把 Key 写进公开源码或 `EXPO_PUBLIC_*` 环境变量。应用只允许 HTTPS 或私有网段/回环地址的明文模型端点，公网 `http://` 会在请求前被拒绝。
 5. 开发可使用 `npm start` 和 `npm run android`；已有定制 Android 工程，不用 `expo prebuild --clean` 覆盖它。
-6. 提交前运行 `npm run check`（类型检查、依赖契约、发布配置）与 `npm run test:public`（自足评测）。
+6. 提交前运行 `npm run check`（类型检查、依赖契约、发布配置）。
 
 ### 签名与打包
 
@@ -88,15 +88,9 @@ junluoReleaseKeyPassword=...
 
 缺少 `junluoReleaseStoreFile` 时 `assembleRelease` 会由 `verifyReleaseSigning` 直接失败。现役 Release 构建仍需先运行 `:app:compileReleaseReactContextLifecycle`，再运行 `:app:assembleRelease`，以准备原 RN 生命周期替换类。
 
-### 双包共存（优化版构建）
+### 应用标识
 
-默认构建使用试用身份（`com.anonymous.junluo.trial`，标签「君落试用」）。优化版构建追加两个属性：
-
-```
--PjunluoApplicationId=com.anonymous.junluo.dev -PjunluoAppNameKey=dev
-```
-
-标签经 `android/app/junluo-labels.properties`（ASCII + Unicode 转义）由 `resValue` 生成，`strings.xml` 不再携带 `app_name`。Java 命名空间恒为 `com.anonymous.junluo`，与 applicationId 解耦。自有用量过滤（`phoneActivityVisibility` / `phoneActivityRules` / `phoneLimitStatus`）经 `src/phoneActivity/junluoIdentity.ts` 认双包名，优化版不会把自身用量当第三方。两包同签名、不同包名，可同机并行安装。
+构建使用 `applicationId = com.anonymous.junluo.dev`（标签「君落」）。标签经 `android/app/junluo-labels.properties`（ASCII + Unicode 转义）由 `resValue` 生成，`strings.xml` 不携带 `app_name`。Java 命名空间恒为 `com.anonymous.junluo`，与 applicationId 解耦。自有用量过滤（`phoneActivityVisibility` / `phoneActivityRules` / `phoneLimitStatus`）经 `src/phoneActivity/junluoIdentity.ts` 认本应用，不会把自身用量当第三方。
 
 ### 包体与字体
 

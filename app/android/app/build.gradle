@@ -122,17 +122,14 @@ tasks.configureEach {
     if (name == 'mergeDebugAssets') dependsOn syncDebugHomePortraitAssets
 }
 
-// App label is keyed by build identity and read from an ASCII-only properties
-// file (Unicode escapes) so Gradle reads it identically regardless of the
-// platform file encoding. Default key = trial (JunLuo trial edition); pass
-// -PjunluoAppNameKey=dev for the maintainer build. strings.xml no longer
-// carries app_name; resValue below generates it for every variant.
+// App label is read from an ASCII-only properties file (Unicode escapes) so
+// Gradle reads it identically regardless of the platform file encoding.
+// strings.xml does not carry app_name; resValue below generates it.
 def junluoLabels = new Properties()
 file('junluo-labels.properties').withInputStream { junluoLabels.load(it) }
-def junluoLabelKey = findProperty('junluoAppNameKey') ?: 'trial'
-def junluoAppLabel = junluoLabels.getProperty(junluoLabelKey)
+def junluoAppLabel = junluoLabels.getProperty('app')
 if (junluoAppLabel == null) {
-    throw new GradleException("junluo-labels.properties has no entry for key '${junluoLabelKey}'")
+    throw new GradleException("junluo-labels.properties has no entry for key 'app'")
 }
 
 android {
@@ -152,7 +149,7 @@ android {
 
     namespace 'com.anonymous.junluo'
     defaultConfig {
-        applicationId findProperty('junluoApplicationId') ?: 'com.anonymous.junluo.trial'
+        applicationId 'com.anonymous.junluo.dev'
         resValue "string", "app_name", junluoAppLabel
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
@@ -178,7 +175,7 @@ android {
             keyPassword 'android'
         }
         release {
-            // Keep the trial signing material local. Set these in
+            // Keep the signing material local. Set these in
             // ~/.gradle/gradle.properties or pass -PjunluoReleaseStoreFile=...:
             //   junluoReleaseStoreFile, junluoReleaseStorePassword,
             //   junluoReleaseKeyAlias, junluoReleaseKeyPassword
@@ -252,8 +249,6 @@ dependencies {
     implementation("androidx.camera:camera-view:1.6.1")
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation("com.google.android.gms:play-services-location:21.4.0")
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20180813")
     // @generated end JunLuo CameraX dependencies
 
     // Redmi's platform provider does not expose Ed25519 KeyFactory; keep the

@@ -1,4 +1,4 @@
-// Shared spatial, shape, type and motion tokens for the public trial UI.
+// Shared spatial, shape, type and motion tokens for the public UI.
 // Values are in React Native density-independent units (sp / dp).
 
 export const space = {
