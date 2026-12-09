@@ -1,18 +1,17 @@
 import {
   forwardRef,
   memo,
-  useEffect,
   useImperativeHandle,
   useRef,
   useState,
 } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
-import { springSpec } from '../theme/motion';
+import Animated from 'react-native-reanimated';
 import { layout } from '../theme/tokens';
 import type { EdgeInsets } from 'react-native-safe-area-context';
 import type { Navigate } from '../types/navigation';
 import { AppText as Text } from '../components/AppText';
+import { usePanelSpring } from '../components/motion/usePanelSpring';
 import { styles } from '../screens/ChatScreen.styles';
 
 export type ChatDrawerHandle = {
@@ -37,8 +36,7 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
 ) {
   const [open, setOpen] = useState(false);
   const openRef = useRef(false);
-  const drawerProgress = useSharedValue(0);
-  const reduceMotion = useReducedMotion();
+  const drawer = usePanelSpring(open);
 
   const closeDrawer = () => {
     openRef.current = false;
@@ -56,27 +54,6 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
     open: openDrawer,
   }));
 
-  useEffect(() => {
-    if (reduceMotion) {
-      drawerProgress.value = open ? 1 : 0;
-      return;
-    }
-    drawerProgress.value = withSpring(open ? 1 : 0, springSpec.panel);
-  }, [drawerProgress, open, reduceMotion]);
-
-  const drawerLayerAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: Math.min(1, Math.max(0, drawerProgress.value)),
-  }));
-  const drawerPanelAnimatedStyle = useAnimatedStyle(() => {
-    const progress = drawerProgress.value;
-    return {
-      transform: [
-        { translateX: -420 * (1 - progress) },
-        { scale: 0.98 + 0.02 * progress },
-      ],
-    };
-  });
-
   const closeAndNavigate = (target: Parameters<Navigate>[0]) => {
     closeDrawer();
     navigate(target);
@@ -85,12 +62,12 @@ export const ChatDrawer = memo(forwardRef<ChatDrawerHandle, ChatDrawerProps>(fun
   // N1-a：抽屉只保留聊天专属入口。往来 / 与你 / 日程 仍是首页网格入口，
   // 模型连接（ai-settings）仍可经首页 → 设置 → “白云与连接”进入。
   return (
-    <Animated.View pointerEvents={open ? 'auto' : 'none'} style={[styles.drawerLayer, drawerLayerAnimatedStyle]}>
+    <Animated.View pointerEvents={open ? 'auto' : 'none'} style={[styles.drawerLayer, drawer.scrimStyle]}>
       <Pressable accessibilityLabel="关闭功能栏" onPress={closeDrawer} style={styles.drawerScrim} />
       <Animated.View
         style={[
           styles.drawerPanel,
-          drawerPanelAnimatedStyle,
+          drawer.panelStyle,
           {
             paddingBottom: Math.max(insets.bottom + 18, 32),
             paddingTop: Math.max(insets.top, 24),

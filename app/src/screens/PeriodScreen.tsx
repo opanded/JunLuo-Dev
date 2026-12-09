@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Calendar, type DateData } from 'react-native-calendars';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,6 +10,7 @@ import type { BackgroundSettings } from '../backgrounds/BackgroundPreferences';
 import { useWithYouFeaturePreference, type WithYouFeature } from '../period/withYouFeaturePreference';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { usePanelSpring } from '../components/motion/usePanelSpring';
 import { BackgroundSurface } from '../components/BackgroundSurface';
 import { resolveSkyCardSurface } from '../components/sky/skyCardSurface';
 import { RelationshipDatesFeature } from '../letters/RelationshipDatesFeature';
@@ -282,6 +284,7 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
   visitedFeatures.current.add(activeFeature);
   const featureStyle = (feature: WithYouFeature) => ({ flex: 1, display: activeFeature === feature ? 'flex' as const : 'none' as const });
   const [featureDrawerVisible, setFeatureDrawerVisible] = useState(false);
+  const featureDrawerSpring = usePanelSpring(featureDrawerVisible);
   const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
   const [selectedDayLog, setSelectedDayLog] = useState<PeriodDailyLog | null>(null);
   const [calendarLogs, setCalendarLogs] = useState<PeriodDailyLog[]>([]);
@@ -1074,15 +1077,16 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                 navigate={navigate} onOpenFeatureDrawer={() => setFeatureDrawerVisible(true)} />
             </View> : null}
           </View>
+          {featureDrawerSpring.mounted && (
           <Modal
-            animationType="fade"
+            animationType="none"
             onRequestClose={() => setFeatureDrawerVisible(false)}
             transparent
-            visible={featureDrawerVisible}
+            visible
           >
-            <View style={styles.featureDrawerOverlay}>
+            <Animated.View style={[styles.featureDrawerOverlay, featureDrawerSpring.scrimStyle]}>
               <Pressable style={styles.featureDrawerBackdrop} onPress={() => setFeatureDrawerVisible(false)} />
-              <View style={[styles.featureDrawerPanel, { paddingTop: Math.max(46, insets.top + 12) }]}>
+              <Animated.View style={[styles.featureDrawerPanel, featureDrawerSpring.panelStyle, { paddingTop: Math.max(46, insets.top + 12) }]}>
                 <ScrollView contentContainerStyle={{ paddingBottom: Math.max(24, insets.bottom + 12) }}>
                 <Text style={styles.featureDrawerTitle}>功能</Text>
                 <View style={styles.featureDrawerQuickNav}>
@@ -1175,9 +1179,10 @@ export function PeriodScreen({ backgroundReadability, backgroundSettings, naviga
                   <Text style={styles.featureDrawerArrow}>›</Text>
                 </Pressable>
                 </ScrollView>
-              </View>
-            </View>
+              </Animated.View>
+            </Animated.View>
           </Modal>
+          )}
         </View>
       </KeyboardAvoidingView>
     </BackgroundSurface>

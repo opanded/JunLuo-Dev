@@ -10,6 +10,7 @@ import {
   ScrollView,
   View,
 } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { runBackupProtectedTask } from '../backup/backupService';
@@ -24,6 +25,7 @@ import { DayTemplateScreen } from './schedule/DayTemplateScreen';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { usePanelSpring } from '../components/motion/usePanelSpring';
 import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { colors } from '../theme/colors';
 import type { Navigate } from '../types/navigation';
@@ -463,6 +465,7 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
   const [showPendingTodos, setShowPendingTodos] = useState(true);
   const [showCompletedTodos, setShowCompletedTodos] = useState(true);
   const [drawerVisible, setDrawerVisible] = useState(false);
+  const scheduleDrawerSpring = usePanelSpring(drawerVisible);
   const [goalManagerVisible, setGoalManagerVisible] = useState(false);
   const [quickAddVisible, setQuickAddVisible] = useState(false);
   const [editingTodo, setEditingTodo] = useState<TodoItem | null>(null);
@@ -1998,10 +2001,11 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
           </View>
         </View>
       </Modal>
-      <Modal animationType="fade" transparent visible={drawerVisible} onRequestClose={() => setDrawerVisible(false)}>
-        <View style={styles.drawerOverlay}>
+      {scheduleDrawerSpring.mounted && (
+      <Modal animationType="none" transparent visible onRequestClose={() => setDrawerVisible(false)}>
+        <Animated.View style={[styles.drawerOverlay, scheduleDrawerSpring.scrimStyle]}>
           <Pressable style={styles.drawerBackdrop} onPress={closeDrawer} />
-          <View style={[styles.drawerPanel, { paddingTop: topPadding }]}>
+          <Animated.View style={[styles.drawerPanel, scheduleDrawerSpring.panelStyle, { paddingTop: topPadding }]}>
             <ScrollView
               alwaysBounceVertical
               bounces
@@ -2126,9 +2130,10 @@ export function ScheduleScreen({ active = true, navigate }: { active?: boolean; 
                 <Text style={styles.drawerArrow}>›</Text>
               </Pressable>
             </ScrollView>
-          </View>
-        </View>
+          </Animated.View>
+        </Animated.View>
       </Modal>
+      )}
       {goalManagerVisible ? (
         <GoalManagerScreen
           goals={goals}

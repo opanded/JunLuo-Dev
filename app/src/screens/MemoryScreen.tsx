@@ -6,6 +6,7 @@ import Animated, { Easing, FadeIn, LinearTransition, useReducedMotion } from 're
 
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { usePanelSpring } from '../components/motion/usePanelSpring';
 import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { useAiConfigPreferences } from '../ai/AiConfigPreferences';
 import {
@@ -416,6 +417,7 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
     for (const memory of filteredMemories) seenMemoryIds.current.add(memory.id);
   }, [filteredMemories, showsCardList]);
   const [drawerVisible, setDrawerVisible] = useState(false);
+  const memoryDrawerSpring = usePanelSpring(drawerVisible);
   const [abilityMapOpen, setAbilityMapOpen] = useState(false);
   const [maintenanceCenterOpen, setMaintenanceCenterOpen] = useState(false);
   const [maintenanceSnapshot, setMaintenanceSnapshot] = useState<MemoryMaintenanceSnapshot | null>(null);
@@ -954,16 +956,16 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
     );
   };
 
-  const memoryDrawer = (
+  const memoryDrawer = memoryDrawerSpring.mounted ? (
     <Modal
-      animationType="fade"
+      animationType="none"
       transparent
-      visible={drawerVisible}
+      visible
       onRequestClose={() => setDrawerVisible(false)}
     >
-      <View style={styles.drawerOverlay}>
+      <Animated.View style={[styles.drawerOverlay, memoryDrawerSpring.scrimStyle]}>
         <Pressable style={styles.drawerBackdrop} onPress={() => setDrawerVisible(false)} />
-        <View style={styles.drawerPanel}>
+        <Animated.View style={[styles.drawerPanel, memoryDrawerSpring.panelStyle]}>
           <ScrollView
             contentContainerStyle={styles.drawerContent}
             showsVerticalScrollIndicator={false}
@@ -1141,10 +1143,10 @@ export function MemoryScreen({ navigate }: { navigate: Navigate }) {
               )}
             </View>
           </ScrollView>
-        </View>
-      </View>
+        </Animated.View>
+      </Animated.View>
     </Modal>
-  );
+  ) : null;
 
   const starMapModal = (
     <Modal

@@ -456,7 +456,13 @@ check('nonlinear-motion-system', () => {
   const chat = read('app/src/chat/ChatEntrance.tsx');
   if (!chat.includes('withSpring') || !chat.includes('useReducedMotion')) throw new Error('chat entrance lacks spring/reduced-motion support');
   const drawer = read('app/src/chat/ChatDrawer.tsx');
-  if (!drawer.includes('springSpec.panel')) throw new Error('drawer still uses linear timing');
+  if (!drawer.includes('usePanelSpring')) throw new Error('drawer does not use the panel spring hook');
+  const panelHook = read('app/src/components/motion/usePanelSpring.ts');
+  if (!panelHook.includes('springSpec.panel')) throw new Error('panel spring hook still uses linear timing');
+  for (const screen of ['MemoryScreen', 'LetterScreen', 'PeriodScreen', 'ScheduleScreen']) {
+    const src = read(`app/src/screens/${screen}.tsx`);
+    if (!src.includes('usePanelSpring(')) throw new Error(`${screen} drawer does not use the panel spring hook`);
+  }
   return 'bezier transitions, spring panel and reduced-motion-aware chat entrances';
 });
 

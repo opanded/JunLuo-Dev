@@ -12,6 +12,7 @@ import {
   View,
   type TextInput as NativeTextInput,
 } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { notebookPageIndexFromInput, paginateNotebook } from '../letters/notebookPagination';
 import { NotebookSourceExcerpt } from '../letters/NotebookSourceExcerpt';
@@ -43,6 +44,7 @@ import {
 } from '../chat/notebookStore';
 import { AppText as Text, AppTextInput as TextInput } from '../components/AppText';
 import { AppHeader } from '../components/AppHeader';
+import { usePanelSpring } from '../components/motion/usePanelSpring';
 import { SkyPageBody, SkyScrim } from '../components/sky/SkyScrim';
 import { persistDeliveredLetterContext, persistOpenedFutureLetterContext } from '../letters/letterContext';
 import { deliverDueLetters } from '../letters/letterDelivery';
@@ -176,6 +178,7 @@ export function LetterScreen({ navigate }: Props) {
   const insets = useSafeAreaInsets();
   const [activeTab, setActiveTab] = useState<CorrespondenceTab>('posts');
   const [drawerVisible, setDrawerVisible] = useState(false);
+  const letterDrawerSpring = usePanelSpring(drawerVisible);
   const {
     chatConnection,
     chatKey,
@@ -990,10 +993,11 @@ export function LetterScreen({ navigate }: Props) {
           </SafeAreaProvider>
         </Modal>
       ) : null}
-      <Modal animationType="fade" transparent visible={drawerVisible} onRequestClose={() => setDrawerVisible(false)}>
-        <View style={styles.drawerOverlay}>
+      {letterDrawerSpring.mounted && (
+      <Modal animationType="none" transparent visible onRequestClose={() => setDrawerVisible(false)}>
+        <Animated.View style={[styles.drawerOverlay, letterDrawerSpring.scrimStyle]}>
           <Pressable accessibilityLabel="关闭往来侧边栏" style={StyleSheet.absoluteFillObject} onPress={() => setDrawerVisible(false)} />
-          <View style={[styles.drawerPanel, { paddingTop: Math.max(46, insets.top + 12), paddingBottom: insets.bottom + 20 }]}>
+          <Animated.View style={[styles.drawerPanel, letterDrawerSpring.panelStyle, { paddingTop: Math.max(46, insets.top + 12), paddingBottom: insets.bottom + 20 }]}>
             <Text style={styles.drawerTitle}>功能</Text>
             <View style={styles.drawerQuickNav}>
               <Pressable accessibilityRole="button" onPress={() => { setDrawerVisible(false); navigate('home'); }} style={styles.drawerQuickNavButton}>
@@ -1015,9 +1019,10 @@ export function LetterScreen({ navigate }: Props) {
                 <Text style={styles.drawerArrow}>›</Text>
               </Pressable>
             ))}
-          </View>
-        </View>
+          </Animated.View>
+        </Animated.View>
       </Modal>
+      )}
     </View>
   );
 }

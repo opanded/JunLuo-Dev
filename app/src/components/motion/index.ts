@@ -27,3 +27,4 @@ export {
   type MorphRect,
 } from './MorphTransition';
 export { idlePhase, useIdleClock } from './useIdleClock';
+export { usePanelSpring, type PanelSpring } from './usePanelSpring';

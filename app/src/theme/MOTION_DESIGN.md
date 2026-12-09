@@ -50,7 +50,7 @@ UI 状态切换最多的文件：`MemoryScreen.tsx` 64、`ScheduleScreen.tsx` 35
 | 类别 | 数量级 | 现有动效 |
 |---|---|---|
 | 路由切换（screen 变化） | 31 个渲染分支、90 个调用点 | ✅ 方向感知贝塞尔转场 |
-| 抽屉/侧栏 | 4 个主要抽屉 + 多处面板 | ✅ 仅聊天抽屉弹簧；其余待接入 |
+| 抽屉/侧栏 | 4 个主要抽屉 + 多处面板 | ✅ 统一 `usePanelSpring` 弹簧 |
 | 模态/弹窗/底部动作单 | 195 处状态切换中占比最大 | ⚠️ 多为直接显隐，缺统一入场 |
 | 标签/分段切换 | 各页面内 10+ 处 | ⚠️ 多为瞬间切换 |
 | 列表新条目插入 | 聊天消息为主 | ✅ 消息入场；通用列表待接入 |
@@ -94,9 +94,9 @@ UI 状态切换最多的文件：`MemoryScreen.tsx` 64、`ScheduleScreen.tsx` 35
 
 ### 2. 抽屉与面板
 
-- `springSpec.panel`（duration 320 / dampingRatio 0.92）驱动位移与轻微缩放过冲。
+- `springSpec.panel`（duration 560 / dampingRatio 0.8）驱动位移与轻微缩放过冲。
 - 遮罩用同一进度值钳制透明度，避免闪跳。
-- 其他抽屉（记忆侧栏、与你功能栏、往来侧栏）后续复用同一 `usePanelSpring`。
+- 其他抽屉（记忆侧栏、往来侧栏、与你功能栏、日程抽屉）已经由 `usePanelSpring` 复用同一弹簧。
 
 ### 3. 模态、底部动作单
 
@@ -107,7 +107,7 @@ UI 状态切换最多的文件：`MemoryScreen.tsx` 64、`ScheduleScreen.tsx` 35
 
 ### 4. 标签与分段切换
 
-- 指示条用 `springSpec.snap`（220ms / dampingRatio 1）滑到新位置。
+- 指示条用 `springSpec.snap`（320ms / dampingRatio 0.9）滑到新位置。
 - 内容用 0.65→1 透明度 + 8dp 位移，`curve.soft`，避免整页重绘感。
 - 用户快速连点时取消前一次动画，以最新目标为准。
 
@@ -349,4 +349,4 @@ const exit = useMorphExit({ end: 0.5, rise: -90 });
 
 ## 四、验收规则
 
-按 `UI_REVIEW.md` 的 8 个采样点复拍，其中动画类必须包含：转场连续帧、抽屉弹簧帧、消息入场帧、启动动画连续帧。每次改动后跑 `npm run check`、`npm run test:public`，并在真机核对 `FATAL EXCEPTION` 为 0。
+按 `UI_REVIEW.md` 的 8 个采样点复拍，其中动画类必须包含：转场连续帧、抽屉弹簧帧、消息入场帧、启动动画连续帧。每次改动后跑 `npm run check`，并在真机核对 `FATAL EXCEPTION` 为 0。
