@@ -32,6 +32,35 @@ class MainActivity : ReactActivity() {
     // coloring the background, status bar, and navigation bar.
     // This is required for expo-splash-screen.
     setTheme(R.style.AppTheme);
+    // Request 120Hz explicitly. Some MIUI/HyperOS builds pin unfamiliar third-party apps
+    // to a divided vsync rate (~24fps) unless the window itself asks for the panel rate;
+    // the preferredRefreshRate vote feeds DisplayModeDirector's app-request range.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+      val modeId = window.attributes.preferredDisplayModeId
+      if (modeId == 0) {
+        window.attributes.preferredRefreshRate = 120f
+        window.attributes.preferredDisplayModeId = 2  // 120Hz mode on this panel
+      }
+    }
+    // Also vote on the window's own surface: with BLAST buffers the buffer queue's
+    // frame-rate inference (content detection) pins presents to ~24fps even while the
+    // display runs 120Hz; SurfaceView-less windows get the vote through the attached
+    // surface control's setFrameRate() (API 34) or reflect the underlying SurfaceControl.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      window.decorView.post {
+        try {
+          val m = window.javaClass.getMethod("getRootSurfaceControl")
+          val asc = m.invoke(window) ?: return@post
+          val getSc = asc.javaClass.methods.firstOrNull { it.name == "getSurfaceControl" }
+          val sc = getSc?.invoke(asc) as? android.view.SurfaceControl
+          if (sc != null && sc.isValid) {
+            val t = android.view.SurfaceControl.Transaction()
+            t.setFrameRate(sc, 120f, android.view.Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+            t.apply()
+          }
+        } catch (_: Throwable) { }
+      }
+    }
     super.onCreate(null)
     IncomingCallWindowController.apply(this, intent)
   }
