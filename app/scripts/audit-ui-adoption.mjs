@@ -80,7 +80,6 @@ const ALLOWED = new Map([
   ['app/src/camera/CameraVisionStructuredResultView.tsx:chips', '结构化结果只读展示徽标行，无选中态，不是选中态胶囊'],
   ['app/src/camera/CameraVisionStructuredResultView.tsx:chip', '相机结构化结果只读徽标，领域紫色调，不是选中态胶囊'],
   ['app/src/ai/assistantSharedExperienceRuntime.ts:segments', 'segments 是状态迁移数据字段（SharedExperienceBatch.segments），不是样式'],
-  ['app/src/components/StartupSplash.tsx:segment', '开屏装饰分段（absolute Animated.View），不是分段控件'],
   ['app/src/reading/components/readingStyles.ts:segmentStatusRow', '阅读分段只读状态展示行，不是分段控件'],
   ['app/src/reading/components/readingStyles.ts:segmentStatusChip', '阅读分段状态徽标（theme.chip 着色），只读，不是分段控件'],
   ['app/src/reading/components/readingStyles.ts:segmentStatusText', '阅读分段状态文本，只读'],

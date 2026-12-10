@@ -416,16 +416,16 @@ check('sky-header-readability-context', () => {
   return 'App provides one sky readability value; AppHeader auto-tones and paints a derived plate';
 });
 
-check('startup-fish-animation', () => {
+check('startup-splash-scene', () => {
   if (!exists('app/src/components/StartupSplash.tsx')) throw new Error('StartupSplash component missing');
   const splash = read('app/src/components/StartupSplash.tsx');
-  if (!splash.includes('FishSegment') || !splash.includes('withRepeat')) throw new Error('procedural fish chain/loop missing');
-  if (!splash.includes('withDelay') || !splash.includes('useReducedMotion')) throw new Error('fish timing or reduced motion missing');
+  if (!splash.includes('baiyun-status') || !splash.includes('withRepeat')) throw new Error('illustrated wake-up portrait or ambient loop missing');
+  if (!splash.includes('withDelay') || !splash.includes('useReducedMotion')) throw new Error('mood timing or reduced motion missing');
   const tokens = read('app/src/theme/motion.ts');
   if (!tokens.includes('export const splash')) throw new Error('splash timing tokens missing');
   const app = read('app/App.tsx');
   if (!app.includes('<StartupSplash') || !app.includes('splash.holdMs')) throw new Error('startup splash not mounted');
-  return 'procedural fish warm-up with reduced-motion support';
+  return 'illustrated wake-up splash with reduced-motion support';
 });
 
 check('ui-alignment-rules', () => {

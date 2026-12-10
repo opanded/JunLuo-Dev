@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
@@ -12,96 +12,22 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import AsleepArt from '../../assets/vector/images/baiyun-status/asleep.svg';
+import CalmArt from '../../assets/vector/images/baiyun-status/calm.svg';
+import HappyArt from '../../assets/vector/images/baiyun-status/happy.svg';
+import GiftCloud from '../../assets/vector/images/hand-authored/gift-cloud.svg';
+import WalletCloud from '../../assets/vector/images/hand-authored/wallet-cloud.svg';
+import WithYouCloud from '../../assets/vector/images/hand-authored/with-you-cloud.svg';
 import { colors } from '../theme/colors';
 import { curve, splash } from '../theme/motion';
 import { AppText as Text } from './AppText';
+import { Breathing, SoftFloat } from './motion';
 
 const easeSoft = Easing.bezier(curve.soft[0], curve.soft[1], curve.soft[2], curve.soft[3]);
+const easeEnter = Easing.bezier(curve.enter[0], curve.enter[1], curve.enter[2], curve.enter[3]);
 
-type SegmentProps = {
-  progress: SharedValue<number>;
-  index: number;
-  lane: number;
-  size: number;
-  phase: number;
-  color: string;
-};
-
-/** One body joint. Amplitude grows toward the tail so the wave travels head to tail. */
-function FishSegment({ progress, index, lane, size, phase, color }: SegmentProps) {
-  const ratio = index / (splash.fishSegments - 1);
-  const spacing = size * 0.55;
-  const style = useAnimatedStyle(() => {
-    const t = progress.value;
-    const wave = Math.sin(t * Math.PI * 2 * splash.waveFrequency - index * splash.wavePhase + phase)
-      * 26 * ratio;
-    const x = -140 + t * 1360 - index * spacing;
-    const joint = size * (1 - ratio * 0.66);
-    return {
-      width: joint,
-      height: joint * 0.72,
-      borderRadius: joint,
-      backgroundColor: color,
-      transform: [{ translateX: x }, { translateY: lane + wave }],
-    };
-  });
-  return <Animated.View style={[styles.segment, style]} />;
-}
-
-type FishProps = {
-  lane: number;
-  size: number;
-  direction: 1 | -1;
-  phase: number;
-  delay: number;
-  color: string;
-};
-
-function Fish({ lane, size, direction, phase, delay, color }: FishProps) {
-  const reduceMotion = useReducedMotion();
-  const progress = useSharedValue(0);
-
-  useEffect(() => {
-    if (reduceMotion) {
-      progress.value = 0.5;
-      return;
-    }
-    progress.value = withDelay(
-      delay,
-      withRepeat(withTiming(1, { duration: splash.fishPeriod, easing: easeSoft }), -1, true),
-    );
-  }, [delay, phase, progress, reduceMotion]);
-
-  const tailStyle = useAnimatedStyle(() => {
-    const t = progress.value;
-    const bend = Math.sin(t * Math.PI * 2 * splash.waveFrequency + phase) * 24;
-    const wave = Math.sin(t * Math.PI * 2 * splash.waveFrequency - (splash.fishSegments - 1) * splash.wavePhase + phase) * 26;
-    return {
-      transform: [
-        { translateX: -140 + t * 1360 - splash.fishSegments * size * 0.55 },
-        { translateY: lane + wave },
-        { rotate: `${bend}deg` },
-      ],
-    };
-  });
-
-  return (
-    <Animated.View style={[styles.fish, { transform: [{ scaleX: direction }] }]}>
-      {Array.from({ length: splash.fishSegments }, (_, index) => (
-        <FishSegment
-          key={index}
-          color={color}
-          index={index}
-          lane={lane}
-          phase={phase}
-          progress={progress}
-          size={size}
-        />
-      ))}
-      <Animated.View style={[styles.tail, { borderRightColor: color }, tailStyle]} />
-    </Animated.View>
-  );
-}
+/** Wake-up portrait size (dp); large enough that the mood change reads at a glance. */
+const PORTRAIT = 196;
 
 type DriftProps = { progress: SharedValue<number>; offset: number; x: number; height: number; size: number };
 
@@ -136,16 +62,50 @@ function Mote({ progress, offset, x, height, size }: DriftProps) {
   return <Animated.View style={[styles.bubble, style]} />;
 }
 
+type SceneryProps = {
+  progress: SharedValue<number>;
+  left: number;
+  top: number;
+  size: number;
+  opacity: number;
+  phase: number;
+  children: ReactNode;
+};
+
+/** A hand-drawn cloud prop drifting on the shared ambient clock. */
+function SceneryCloud({ progress, left, top, size, opacity, phase, children }: SceneryProps) {
+  const style = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: Math.sin(progress.value * Math.PI * 2 + phase) * 10 },
+      { translateY: Math.cos(progress.value * Math.PI * 2 + phase * 1.6) * 6 },
+    ],
+  }));
+  return (
+    <Animated.View style={[styles.cloud, { left, top, width: size, height: size, opacity }, style]}>
+      {children}
+    </Animated.View>
+  );
+}
+
 export type StartupSplashProps = {
   visible: boolean;
   onFinished: () => void;
 };
 
-/** Procedural-fish inspired warm-up layer shown while the app restores its state. */
+/**
+ * Warm-up layer shown while the app restores its state.
+ *
+ * The scene is built from our own hand-drawn vector art: the white-cloud
+ * portrait wakes up (`asleep` -> `calm` -> `happy`, one beat per third of the
+ * hold) while three cloud props, bubbles and motes drift on one ambient clock.
+ */
 export function StartupSplash({ visible, onFinished }: StartupSplashProps) {
   const { width, height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const ambient = useSharedValue(0);
+  const reveal = useSharedValue(0);
+  const firstSwap = useSharedValue(0);
+  const secondSwap = useSharedValue(0);
   const opacity = useSharedValue(1);
 
   useEffect(() => {
@@ -154,11 +114,29 @@ export function StartupSplash({ visible, onFinished }: StartupSplashProps) {
       return;
     }
     ambient.value = withRepeat(
-      withTiming(1, { duration: splash.fishPeriod * 1.4, easing: easeSoft }),
+      withTiming(1, { duration: splash.ambientPeriod * 1.4, easing: easeSoft }),
       -1,
       true,
     );
   }, [ambient, reduceMotion]);
+
+  useEffect(() => {
+    reveal.value = reduceMotion
+      ? 1
+      : withTiming(1, { duration: splash.enterMs, easing: easeEnter });
+  }, [reveal, reduceMotion]);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    firstSwap.value = withDelay(
+      splash.moodStepMs,
+      withTiming(1, { duration: splash.moodFadeMs, easing: easeSoft }),
+    );
+    secondSwap.value = withDelay(
+      splash.moodStepMs * 2,
+      withTiming(1, { duration: splash.moodFadeMs, easing: easeSoft }),
+    );
+  }, [firstSwap, reduceMotion, secondSwap]);
 
   useEffect(() => {
     if (visible) return;
@@ -170,16 +148,51 @@ export function StartupSplash({ visible, onFinished }: StartupSplashProps) {
   }, [onFinished, opacity, reduceMotion, visible]);
 
   const rootStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  const portraitStyle = useAnimatedStyle(() => ({
+    opacity: reduceMotion ? 1 : reveal.value,
+    transform: [{ scale: reduceMotion ? 1 : 0.94 + 0.06 * reveal.value }],
+  }));
+  const asleepStyle = useAnimatedStyle(() => ({
+    opacity: reduceMotion ? 0 : 1 - firstSwap.value,
+  }));
+  const calmStyle = useAnimatedStyle(() => ({
+    opacity: reduceMotion ? 0 : firstSwap.value * (1 - secondSwap.value),
+  }));
+  const happyStyle = useAnimatedStyle(() => ({
+    opacity: reduceMotion ? 1 : secondSwap.value,
+  }));
 
   return (
     <Animated.View
       pointerEvents={visible ? 'auto' : 'none'}
       style={[styles.root, rootStyle, { backgroundColor: colors.nightDeep }]}
     >
-      <Fish color={colors.actionPrimary} delay={0} direction={1} lane={height * 0.3} phase={0} size={38} />
-      <Fish color={colors.secondary} delay={380} direction={-1} lane={height * 0.46} phase={1.4} size={30} />
-      <Fish color={colors.primarySoft} delay={760} direction={1} lane={height * 0.62} phase={2.8} size={44} />
-      <Fish color={colors.mint} delay={1140} direction={-1} lane={height * 0.74} phase={4.1} size={24} />
+      <SceneryCloud left={width * 0.06} opacity={0.16} phase={0.3} progress={ambient} size={150} top={height * 0.2}>
+        <WithYouCloud height={150} width={150} />
+      </SceneryCloud>
+      <SceneryCloud left={width * 0.6} opacity={0.12} phase={2.2} progress={ambient} size={138} top={height * 0.62}>
+        <GiftCloud height={138} width={138} />
+      </SceneryCloud>
+      <SceneryCloud left={width * 0.1} opacity={0.1} phase={4.1} progress={ambient} size={116} top={height * 0.74}>
+        <WalletCloud height={116} width={116} />
+      </SceneryCloud>
+      <Breathing delay={0} index={0}>
+        <SoftFloat delay={320} index={1}>
+          <Animated.View style={portraitStyle}>
+            <View style={styles.portrait}>
+              <Animated.View style={[styles.moodLayer, asleepStyle]}>
+                <AsleepArt height={PORTRAIT} width={PORTRAIT} />
+              </Animated.View>
+              <Animated.View style={[styles.moodLayer, calmStyle]}>
+                <CalmArt height={PORTRAIT} width={PORTRAIT} />
+              </Animated.View>
+              <Animated.View style={[styles.moodLayer, happyStyle]}>
+                <HappyArt height={PORTRAIT} width={PORTRAIT} />
+              </Animated.View>
+            </View>
+          </Animated.View>
+        </SoftFloat>
+      </Breathing>
       {Array.from({ length: 9 }, (_, index) => (
         <Bubble
           key={`b${index}`}
@@ -212,25 +225,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 100,
   },
-  fish: {
+  cloud: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+  },
+  portrait: {
+    width: PORTRAIT,
+    height: PORTRAIT,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  moodLayer: {
     ...StyleSheet.absoluteFillObject,
-  },
-  segment: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-  },
-  tail: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    width: 0,
-    height: 0,
-    borderTopWidth: 9,
-    borderBottomWidth: 9,
-    borderRightWidth: 17,
-    borderTopColor: 'transparent',
-    borderBottomColor: 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   bubble: {
     position: 'absolute',

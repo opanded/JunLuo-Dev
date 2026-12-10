@@ -56,7 +56,7 @@ UI 状态切换最多的文件：`MemoryScreen.tsx` 64、`ScheduleScreen.tsx` 35
 | 列表新条目插入 | 聊天消息为主 | ✅ 消息入场；通用列表待接入 |
 | 按钮按压反馈 | 全页面 | ✅ `ScalePressable` |
 | 对话头像/气泡 | 每条新消息 | ✅ 预备—弹簧—跟随 |
-| 启动加载 | 1 | ✅ 程序鱼动画（2400ms + 520ms 淡出）|
+| 启动加载 | 1 | ✅ 白云醒来插画（2400ms + 520ms 淡出）|
 
 ### 动效强化记录（用户反馈“短到不可见”后）
 
@@ -126,14 +126,14 @@ UI 状态切换最多的文件：`MemoryScreen.tsx` 64、`ScheduleScreen.tsx` 35
 - 气泡：按角色左右分向，70ms 预备回拉 → `springSpec.bubble` 过冲；淡入延后 70ms，让头像先出场，避免两个主角同时动。
 - 减弱动效下两者直接落到终态，不做浮动。
 
-### 7. 启动加载动画（程序鱼）
+### 7. 启动加载动画（白云醒来）
 
-参考 `vibe-motion/procedural-fish`：12 节链脊，头部沿闭合样条运动，后续关节按固定弧长跟随，横向波动从头部向尾部逐渐放大，鳍随局部脊线角度旋转，尾鳍随总弯曲展开。此处用 Reanimated 工作值在 UI 线程以正弦波近似：
+开屏主角是仓库自有的手绘向量素材（`assets/vector/images/baiyun-status/**` 与 `hand-authored/*-cloud.svg`），程序鱼已移除：
 
-- 每条鱼 10 段椭圆，段半径从头到尾递减；第 i 段横向位移 `sin(t * 2π * freq - i * phase) * amp * (i / n)`，即波向尾部放大。
-- 鱼群沿 3 条轨道用 `withRepeat(withTiming(1, curve.soft), -1, true)` 往返游动，各自不同延迟。
-- 背景叠加缓慢上升的气泡与漂移微粒，全部非线性缓动。
-- 启动 1400ms 后整层淡出并卸载；减弱动效时静态显示后直接结束。
+- 白云肖像 196dp 居中，外包 `Breathing` + `SoftFloat` 呼吸漂浮；入场 scale 0.94 → 1 + 淡入，`curve.enter`，`splash.enterMs` 620ms。
+- 三段情绪按「醒来」叙事交叉淡入：`asleep → calm → happy`，每 `splash.moodStepMs` 800ms 换一次（800 / 1600ms），每次 `splash.moodFadeMs` 420ms `curve.soft` 交叉；「减弱动效」直接静态显示 `happy` 终态。
+- 背景三朵手绘云（`gift / wallet / with-you` 的 cloud 层）低透明度（0.10–0.16）漂移，与气泡、微粒共用同一个 `splash.ambientPeriod` 时钟——整层只有一个循环驱动。
+- 启动 `splash.holdMs` 2400ms 后整层 `splash.fadeOutMs` 520ms 淡出并卸载；减弱动效直接结束。
 - 组件：`src/components/StartupSplash.tsx`，挂载点 `App.tsx` 根容器。
 
 ## §2.8 形态转场（shape morph）

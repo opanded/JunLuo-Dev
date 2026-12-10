@@ -118,7 +118,7 @@ function resolveNumber(expression, aliases) {
   const token = /^(?:idle|splash)\.([A-Za-z_$][\w$]*)$/.exec(clean);
   if (token) return TOKENS.get(token[1]);
   if (/^[A-Za-z_$][\w$]*$/.test(clean)) return aliases.get(clean);
-  // Simple products such as splash.fishPeriod * 1.4 still resolve.
+  // Simple products such as splash.ambientPeriod * 1.4 still resolve.
   const product = /^(?:idle|splash)\.([A-Za-z_$][\w$]*)\s*\*\s*(\d+(?:\.\d+)?)$/.exec(clean);
   if (product) return TOKENS.get(product[1]) * Number(product[2]);
   return undefined;

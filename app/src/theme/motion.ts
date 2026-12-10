@@ -187,11 +187,15 @@ export const idle = {
 } as const;
 
 export const splash = {
-  // Long enough to read the fish school as a scene, not a flash.
+  // Hold long enough to read the three-beat wake-up story, not a flash.
   holdMs: 2400,
   fadeOutMs: 520,
-  fishPeriod: 3600,
-  fishSegments: 12,
-  waveFrequency: 1.2,
-  wavePhase: 0.62,
+  // Portrait entrance: scale 0.94 -> 1 with a fade on curve.enter.
+  enterMs: 620,
+  // One mood beat per third of the hold (swaps at 800ms and 1600ms).
+  moodStepMs: 800,
+  // Crossfade length between two wake-up moods.
+  moodFadeMs: 420,
+  // Single ambient clock driving bubbles, motes and the drifting cloud props.
+  ambientPeriod: 3600,
 } as const;
