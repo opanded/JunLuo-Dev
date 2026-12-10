@@ -110,6 +110,15 @@
 - 对外 API 未变：`expenseStore` / `walletStore` 变为 `export * from '../data/expenseRepo'` 的兼容层，页面与同步代码无需改动。
 - 基线下调并已提交（`e01d183`），`audit:storage-access` 通过。
 
+### v1.2.0 发布：抽屉跟手、开屏插画与包名迁移（2026-12-11）
+
+- **抽屉跟手（MOTION-4/5）**：`usePanelSpring` 升级为手势感知（progress/travel SharedValue + `panHandlers` / `edgePanHandlers` / `applyTarget`）；记忆 / 往来 / 经期 / 日程四个抽屉从原生 `Modal` 窗口转为屏内覆盖层（开窗延迟最大来源移除），聊天抽屉接上同一套手势；系统返回键走 `useNavigationBack` 注册表，抽屉开着先收抽屉。释放语义：|vx| > 0.4 dp/ms 按方向、否则按中点 p ≥ 0.5；减弱动效直落终态。设计规范见 `MOTION_DESIGN.md` §2.2。
+- **120Hz 请求（PERF-1）**：根 surface 请求 preferredRefreshRate / preferredDisplayModeId / setFrameRate，缓解 MIUI DynFPS 对第三方应用的 ~24fps 限速。
+- **开屏插画（MOTION-6）**：程序鱼替换为自有手绘向量——白云肖像 `asleep → calm → happy` 醒来叙事（800ms 换拍、420ms `curve.soft` 交叉，入场 `curve.enter` 620ms），三朵 hand-authored 云与气泡、微粒共用单一 ambient 时钟；`splash` 令牌换血为 enterMs / moodStepMs / moodFadeMs / ambientPeriod。
+- **包名迁移（PKG-3）**：applicationId → `io.github.opanded.junluo`（无自有域名时的 GitHub 命名空间反向 DNS 写法）；Java 命名空间保持 `com.anonymous.junluo`，`app.json android.package` 钉在命名空间——配置插件（camera / strongAlarm / recentDeviceUse）把它当 Java 代码生成输入，`BuildConfig` 与 `R` 都在命名空间包下；own-usage 过滤器认三个包名（新包 + 旧 dev + trial），旧安装不被当第三方。换包名不能覆盖升级，资料经应用内备份迁移（INSTALL.md「更新」）。
+- **发布与 CI（VER-2 / CI-1）**：1.2.0（versionCode 5）；`gradlew` 执行位 100644 → 100755，修复 v1.1.0 起 CI 的 `./gradlew: Permission denied`（exit 126），dev / main 双分支首次全绿（TypeScript + release config、Android debug compile 两个 job）。v1.2.0 已发布于 `opanded/JunLuo-Dev`，4 个 ABI APK（`JunLuo-Dev-1.2.0-*.apk`），README / INSTALL 下载链接同步。
+- **真机验证（小米 14 `f37731a3`，2026-12-11）**：新包装机后三包并存（`io.github.opanded.junluo` + `com.anonymous.junluo.dev` + `.trial`），aapt badging `versionCode=5 versionName=1.2.0`、标签「君落」，新包 Resumed + focused、logcat 无 FATAL。抽屉手势：记忆左缘 x=70 展开 / 面板拖拽收起；聊天 ☰ 打开 → 拖拽收起 → 左缘展开三路径循环 **3/3 通过**（截图体积开 ~125-148KB / 关 ~330-363KB 判据）。开屏 843 节点挂载（三情绪层 539×539 + 三朵布景云 + 文案 bottom 72dp 精确命中），`holdMs` 2400 + 520ms 淡出后卸载。运维注：过夜被 MIUI 冻结的进程输入无响应，`am force-stop` 冷启动即恢复，非应用缺陷。
+
 ### 待续
 
 - settings 域不在 `src/settings/**`，实际散在 `backgrounds/`、`fonts/`、`weather/`、`utils/weather.ts`，需要下一批收口。
