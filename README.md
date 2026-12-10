@@ -6,16 +6,16 @@
 
 ## 下载
 
-**优化版 APK v1.1.0**（本 fork 的[发布页](https://github.com/opanded/JunLuo-Dev/releases/tag/v1.1.0)），按 ABI 选择：
+**优化版 APK v1.2.0**（本 fork 的[发布页](https://github.com/opanded/JunLuo-Dev/releases/tag/v1.2.0)），按 ABI 选择：
 
 | 文件 | 适用 |
 | --- | --- |
-| `JunLuo-Dev-1.1.0-arm64-v8a.apk` | 近几年的绝大多数手机（推荐） |
-| `JunLuo-Dev-1.1.0-armeabi-v7a.apk` | 老旧 32 位设备 |
-| `JunLuo-Dev-1.1.0-x86_64.apk` | 64 位模拟器 |
-| `JunLuo-Dev-1.1.0-x86.apk` | 32 位模拟器 |
+| `JunLuo-Dev-1.2.0-arm64-v8a.apk` | 近几年的绝大多数手机（推荐） |
+| `JunLuo-Dev-1.2.0-armeabi-v7a.apk` | 老旧 32 位设备 |
+| `JunLuo-Dev-1.2.0-x86_64.apk` | 64 位模拟器 |
+| `JunLuo-Dev-1.2.0-x86.apk` | 32 位模拟器 |
 
-文件名里的 `Dev` 表示优化版构建：应用标签「君落」、包名 `com.anonymous.junluo.dev`，复用原签名。若手机上仍装有旧版「君落试用」（`com.anonymous.junluo.trial`），两者可同机并行安装，资料各自保存、互不覆盖。
+文件名里的 `Dev` 表示优化版构建：应用标签「君落」、包名 `io.github.opanded.junluo`，复用原签名。若手机上仍装有旧优化版（`com.anonymous.junluo.dev`）或旧版「君落试用」（`com.anonymous.junluo.trial`），可与新版同机并行安装，资料各自保存、互不覆盖。1.2.0 起换了包名，不能在旧包上覆盖升级：旧版资料请在应用内导出备份，新版首次启动后导入。
 
 安装与首次设置见 [INSTALL.md](INSTALL.md)。
 
@@ -90,7 +90,7 @@ junluoReleaseKeyPassword=...
 
 ### 应用标识
 
-构建使用 `applicationId = com.anonymous.junluo.dev`（标签「君落」）。标签经 `android/app/junluo-labels.properties`（ASCII + Unicode 转义）由 `resValue` 生成，`strings.xml` 不携带 `app_name`。Java 命名空间恒为 `com.anonymous.junluo`，与 applicationId 解耦。自有用量过滤（`phoneActivityVisibility` / `phoneActivityRules` / `phoneLimitStatus`）经 `src/phoneActivity/junluoIdentity.ts` 认本应用，不会把自身用量当第三方。
+构建使用 `applicationId = io.github.opanded.junluo`（标签「君落」）。标签经 `android/app/junluo-labels.properties`（ASCII + Unicode 转义）由 `resValue` 生成，`strings.xml` 不携带 `app_name`。Java 命名空间恒为 `com.anonymous.junluo`，与 applicationId 解耦（`app.json` 的 `android.package` 记录的也是这个命名空间，配置插件用它生成 Java 源码）。自有用量过滤（`phoneActivityVisibility` / `phoneActivityRules` / `phoneLimitStatus`）经 `src/phoneActivity/junluoIdentity.ts` 认本应用，不会把自身用量当第三方。
 
 ### 包体与字体
 

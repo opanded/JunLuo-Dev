@@ -1,9 +1,10 @@
 /**
  * JunLuo's own identity for the phone-usage filters.
  *
- * The app is installed as `com.anonymous.junluo.dev` (label 「君落」). An older
- * trial install (`com.anonymous.junluo.trial`, label 「君落试用」) may still be
- * present on the same device; both packages count as JunLuo itself, otherwise
+ * The app is installed as `io.github.opanded.junluo` (label 「君落」). The
+ * earlier optimized build (`com.anonymous.junluo.dev`) and the old trial
+ * install (`com.anonymous.junluo.trial`, label 「君落试用」) may still be
+ * present on the same device; all three count as JunLuo itself, otherwise
  * a coexisting old install would be listed as a third-party app and could be
  * restricted by the phone-limit rules.
  *
@@ -11,6 +12,7 @@
  * package list is the authoritative match.
  */
 export const JUNLUO_OWN_PACKAGES = [
+  'io.github.opanded.junluo',
   'com.anonymous.junluo.dev',
   'com.anonymous.junluo.trial',
 ];
