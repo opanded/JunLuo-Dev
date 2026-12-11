@@ -6,14 +6,14 @@
 
 ## 下载
 
-**优化版 APK v1.2.0**（本 fork 的[发布页](https://github.com/opanded/JunLuo-Dev/releases/tag/v1.2.0)），按 ABI 选择：
+**优化版 APK v1.2.1**（本 fork 的[发布页](https://github.com/opanded/JunLuo-Dev/releases/tag/v1.2.1)），按 ABI 选择：
 
 | 文件 | 适用 |
 | --- | --- |
-| `JunLuo-Dev-1.2.0-arm64-v8a.apk` | 近几年的绝大多数手机（推荐） |
-| `JunLuo-Dev-1.2.0-armeabi-v7a.apk` | 老旧 32 位设备 |
-| `JunLuo-Dev-1.2.0-x86_64.apk` | 64 位模拟器 |
-| `JunLuo-Dev-1.2.0-x86.apk` | 32 位模拟器 |
+| `JunLuo-Dev-1.2.1-arm64-v8a.apk` | 近几年的绝大多数手机（推荐） |
+| `JunLuo-Dev-1.2.1-armeabi-v7a.apk` | 老旧 32 位设备 |
+| `JunLuo-Dev-1.2.1-x86_64.apk` | 64 位模拟器 |
+| `JunLuo-Dev-1.2.1-x86.apk` | 32 位模拟器 |
 
 文件名里的 `Dev` 表示优化版构建：应用标签「君落」、包名 `io.github.opanded.junluo`，复用原签名。若手机上仍装有旧优化版（`com.anonymous.junluo.dev`）或旧版「君落试用」（`com.anonymous.junluo.trial`），可与新版同机并行安装，资料各自保存、互不覆盖。1.2.0 起换了包名，不能在旧包上覆盖升级：旧版资料请在应用内导出备份，新版首次启动后导入。
 

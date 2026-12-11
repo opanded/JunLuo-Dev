@@ -2,7 +2,7 @@
 
 ## 安装
 
-从[优化版发布页](https://github.com/opanded/JunLuo-Dev/releases/tag/v1.2.0)下载与手机 ABI 匹配的 `JunLuo-Dev-1.2.0-*.apk`，绝大多数手机用 `arm64-v8a`。应用标签为「君落」，包名为 `io.github.opanded.junluo`；后续版本只要使用同一签名，直接覆盖安装即可，资料保留。
+从[优化版发布页](https://github.com/opanded/JunLuo-Dev/releases/tag/v1.2.1)下载与手机 ABI 匹配的 `JunLuo-Dev-1.2.1-*.apk`，绝大多数手机用 `arm64-v8a`。应用标签为「君落」，包名为 `io.github.opanded.junluo`；后续版本只要使用同一签名，直接覆盖安装即可，资料保留。
 
 旧优化版（`com.anonymous.junluo.dev`）与旧版「君落试用」（`com.anonymous.junluo.trial`）如果还装在手机上，可以与新版并行存在，资料各自保存、互不覆盖。
 
