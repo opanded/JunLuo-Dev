@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   js:
-    name: TypeScript + release config
+    name: Typecheck, release config and audits
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,15 +21,9 @@ jobs:
       - name: Install (patches applied)
         working-directory: app
         run: npm ci
-      - name: Typecheck
+      - name: Typecheck, release config and visual/motion audits
         working-directory: app
-        run: npm run typecheck
-      - name: Dependency patch contract
-        working-directory: app
-        run: npm run verify:deps
-      - name: Release configuration
-        working-directory: app
-        run: npm run verify:release-config
+        run: npm run check
       - name: Memory schema query plans
         working-directory: app
         run: python3 scripts/audit-memory-schema.py
