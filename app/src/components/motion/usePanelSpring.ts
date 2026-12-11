@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PanResponder, type GestureResponderHandlers } from 'react-native';
+import { PanResponder, type GestureResponderHandlers, type PanResponderGestureState } from 'react-native';
 import {
   runOnJS,
   useAnimatedStyle,
@@ -147,15 +147,28 @@ export function usePanelSpring(open: boolean, options?: PanelSpringOptions): Pan
     onPanResponderTerminate: (_evt, gs) => settle(gs),
   }).panHandlers, [beginDrag, moveDrag, settle, shouldClaimDrag]);
 
+  // The edge test must look at where the gesture STARTED (`x0`), never at the
+  // current finger position (`moveX`): a fast swipe leaves the 40dp strip on
+  // its very first move event, so a moveX test makes fast edge flicks fail
+  // while slow ones pass. x0 stays fixed for the whole gesture.
+  const edgeClaim = (_evt: unknown, gs: PanResponderGestureState) =>
+    !committed.current && gs.x0 <= EDGE_WIDTH + EDGE_SLOP && shouldClaimDrag(gs);
+
   const edgePanHandlers = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => false,
-    onMoveShouldSetPanResponder: (_evt, gs) =>
-      !committed.current && gs.moveX <= EDGE_WIDTH + EDGE_SLOP && shouldClaimDrag(gs),
+    // Bubble path: reached when no inner responder grabbed the touch on start.
+    onMoveShouldSetPanResponder: edgeClaim,
+    // Capture path: inner ScrollViews / drag responders (schedule quadrants,
+    // task lists) claim the touch on START and then starve every bubble-phase
+    // ask, so an edge swipe that begins on their content never reaches the
+    // root. Capture runs top-down before the children, and the x0 + horizontal
+    // guards keep every other gesture (vertical scrolls, taps) untouched.
+    onMoveShouldSetPanResponderCapture: edgeClaim,
     onPanResponderGrant: beginDrag,
     onPanResponderMove: moveDrag,
     onPanResponderRelease: (_evt, gs) => settle(gs),
     onPanResponderTerminate: (_evt, gs) => settle(gs),
-  }).panHandlers, [beginDrag, moveDrag, settle, shouldClaimDrag]);
+  }).panHandlers, [beginDrag, moveDrag, settle, shouldClaimDrag, edgeClaim]);
 
   const onPanelLayout = useCallback((event: { nativeEvent: { layout: { width: number } } }) => {
     travel.value = event.nativeEvent.layout.width + TRAVEL_BIAS;
